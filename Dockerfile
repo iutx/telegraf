@@ -7,10 +7,11 @@ WORKDIR /root/build
 
 RUN make telegraf
 
-FROM registry.erda.cloud/erda-x/oraclelinux:7
+FROM registry.erda.cloud/retag/kylin:v10-sp3-2403
 
 WORKDIR /app
-RUN mkdir -p /app/conf && yum -y install sysstat ntp libpcap http://mirror.centos.org/$(if [[ $(uname -m) == x86_64 ]]; then echo centos; else echo altarch; fi)/7/updates/$(uname -m)/Packages/libpcap-devel-1.5.3-13.el7_9.$(uname -m).rpm
+RUN mkdir -p /app/conf && dnf -y install sysstat ntp libpcap libpcap-devel
+RUN useradd -U -m -s /bin/bash dice
 
 COPY --from=build /root/build/telegraf /app/
 COPY --from=build /root/build/conf /app/conf
